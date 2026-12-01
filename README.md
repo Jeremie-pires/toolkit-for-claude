@@ -97,6 +97,17 @@ Your other machines pick up a change at their next daily pull, or right away wit
 
 To take improvements from this repo, use **Sync fork** on GitHub and read the diff before you merge. Your machines only receive it after that.
 
+## Keep your setup lean
+
+Every enabled plugin, skill and MCP server adds to what Claude reads at the start of each session, and a long skill listing gets truncated, which makes Claude pick skills less reliably.
+
+- **Check it now and then.** Run `/doctor` in Claude Code: it lists unused plugins, skills and MCP servers, slow hooks and an outdated version, and asks before it changes anything.
+- **Enable heavy plugins per project.** A plugin used in one project (for example `vercel@claude-plugins-official`) belongs in that project's `.claude/settings.local.json` (`"enabledPlugins": {"<plugin>@<marketplace>": true}`), not in `~/.claude/settings.json`, where it loads its skills and hooks everywhere. Set it to `false` at user scope if it is already installed there.
+- **Plugin skills can't be hidden one by one.** `skillOverrides` doesn't apply to plugin skills; turn the whole plugin off, or deny a skill with a `Skill(<plugin>:<skill>)` rule as this kit does.
+- **MCP servers added at user scope load in every project.** Run `/mcp disable <server>` in each project that doesn't need one. The toggle applies to the current project only. Don't use `claude mcp remove` for this: it deletes the server's configuration and its login tokens.
+- **Be careful with "Yes, and don't ask again".** It saves an `allow` rule in the project's `.claude/settings.local.json`. Never accept it for `git fetch`, `git pull`, `gh api`, `curl`, `wget`, an interpreter (`python`, `node`) or a package runner (`npx`): a wildcard on those lets any command run without asking. Review that file from time to time and remove one-off rules.
+- **Stay up to date.** If `autoUpdates` is `false` in `~/.claude.json`, run `claude update` yourself.
+
 ## How the sync works
 
 `-Apply` changes these files:
@@ -137,6 +148,7 @@ To keep the kit but stop auto-sync, only do step 1 for the `SessionStart` hook.
 - **Keep API credentials out of `settings.json`.** Tokens such as `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY` must not live in its `env` block: the file is backed up on every change, so the token would end up in several plain-text copies. Set the token as a user environment variable instead (PowerShell: `[Environment]::SetEnvironmentVariable('ANTHROPIC_AUTH_TOKEN', '<token>', 'User')`, then restart the terminal), remove it from `settings.json` and delete the old `settings.json.bak-*` files. The bootstrap raises a warning while one is present.
 - **Default permissions** (`global/settings.base.json`): `git push` asks first. Force-push, `reset --hard`, `clean -f*`, `branch -D` and the common `rm -rf` spellings are denied. `.env` and `.env.*` files (except `.env.example`) can't be read at any depth, and neither can the `settings.json` backups. Bash rules match command prefixes only, so `/bin/rm -rf` or `bash -c "..."` get through. Claude Code's own permission prompts and the sandbox remain the real safety net.
 - The Caveman Cloud skills (`caveman-setup`, `-manage`, `-optimize`, `-discover`, `-evidence-review`, `-learn`) are denied because they target a hosted service the kit doesn't use.
+- The caveman workflow skills that the skills table in `global/CLAUDE.md` replaces (`lean-build`, `investigate-first`, `surgical-patch`, `verify-and-stop`, `caveman-review`, `migration`, `safe-refactor`, `caveman-commit`, `caveman-explore`, `cavecrew`) are denied too, so the table is enforced and not only advised. The `cavecrew-*` agents stay available.
 - Never commit secrets. They belong in `.env` files or user environment variables.
 - The third-party plugins (`agent-skills`, `caveman`) update on their own schedule. Re-check them after major updates.
 

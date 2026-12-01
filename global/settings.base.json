@@ -31,7 +31,17 @@
       "Skill(caveman:caveman-optimize)",
       "Skill(caveman:caveman-discover)",
       "Skill(caveman:caveman-evidence-review)",
-      "Skill(caveman:caveman-learn)"
+      "Skill(caveman:caveman-learn)",
+      "Skill(caveman:lean-build)",
+      "Skill(caveman:investigate-first)",
+      "Skill(caveman:surgical-patch)",
+      "Skill(caveman:verify-and-stop)",
+      "Skill(caveman:caveman-review)",
+      "Skill(caveman:migration)",
+      "Skill(caveman:safe-refactor)",
+      "Skill(caveman:caveman-commit)",
+      "Skill(caveman:caveman-explore)",
+      "Skill(caveman:cavecrew)"
     ]
   },
   "extraKnownMarketplaces": {
