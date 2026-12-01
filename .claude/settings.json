@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --test)",
+      "Bash(powershell -NoProfile -File tests/review-guard.tests.ps1)",
+      "Bash(powershell -NoProfile -File tests/bootstrap-checks.tests.ps1)"
+    ]
+  }
+}
