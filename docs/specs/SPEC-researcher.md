@@ -88,3 +88,34 @@ There is no unit test for a prompt. The evaluation is manual and recorded:
 - Agent files are held for review by auto-sync — an upstream edit could widen the agent's tools.
 - Delegate only past 2 searches or pages — below that, starting an agent costs more than it saves.
 - `opusplan` is the kit default — planning on Opus and execution on Sonnet matches the spec, plan, build workflow.
+
+## Evaluation
+Run on 2026-11-07 with Claude Code 2.1.312, in headless sessions (`claude -p --no-session-persistence`, main model `opus`, tools limited to `WebSearch`, `WebFetch` and `Agent`). Each run started fresh. Inline runs asked for research "without any subagent" before the rule was installed; delegated runs asked the bare question after `bootstrap.ps1 -Apply -Force` installed it. Headless runs have no status line, so "context" is the main conversation's input tokens on its last turn (uncached plus cache read plus cache write).
+
+Questions:
+1. Do `permissions.allow`/`deny` in `settings.local.json` merge with `settings.json`, and how does a `Bash(...)` rule match a command joined with `&&`?
+2. PowerShell 5.1 versus 7: default encoding of `Set-Content` and `Out-File`, and `ConvertFrom-Json -AsHashtable`.
+3. Exit codes of `git merge-base --is-ancestor`, and `@{u}` on a branch with no upstream.
+
+| Run | Delegated | Main tool calls | Context | Cost | Wrong facts | Unsourced facts | Spot check |
+|---|---|---|---|---|---|---|---|
+| 1 inline | no | 5 | 60,472 | $0.48 | 0 | 0 | settings merge quote: match |
+| 1 rule | no (2 pages) | 5 | 60,355 | $0.47 | 0 | 0 | same pages as inline |
+| 2 inline | no | 7 | 89,674 | $0.71 | 0 | 0 | 5.1 `Out-File` quote: match |
+| 2 rule | yes, Haiku | 6 | 71,492 | $0.59 | 0 | 0 | the agent's 5.1 `Out-File` quote matches the page; the main model re-checked 3 more |
+| 3 inline | no | 7 | 45,757 | $0.46 | 0 | 1, flagged (exit code 128) | `--is-ancestor` quote: match |
+| 3 rule | no (2 pages) | 6 | 44,370 | $0.34 | 0 | 2, flagged as own knowledge | same page as inline |
+
+Observations:
+- The one delegated run used 20% less main context than its inline twin, with the same facts. It also found a contradiction inside the 7.5 `ConvertFrom-Json` page that the inline run missed.
+- In runs 1 and 3 the main model knew the official URLs and needed only 2 pages, so the rule did not apply. Not delegating was correct under the rule.
+- Run 3 with the rule stopped after 2 pages and gave the missing-upstream behaviour from memory, flagged as such; the inline run went on to quote git's source code. One run is not enough to tell whether the threshold makes the main model stop early.
+- The main model checked 3 quotes in run 2, where the rule asks for one per answer. That cost 3 page fetches in the main context.
+- The agent reported a harness reminder in a WebSearch result as a "conflict". It treated it as data, as intended.
+
+Success criteria:
+- Installed agent on `haiku` with only `WebSearch` and `WebFetch`: pass (Checkpoint 1).
+- No more wrong facts than inline, every fact sourced and quoted, spot checks match: pass on the delegated run.
+- Less main context on at least 2 of 3 questions: fail, 1 of 3. The other two did not delegate.
+- Delegation without being asked in at least 2 of 3 runs: fail, 1 of 3. The two others stayed at the 2-page threshold, so the rule did not ask for delegation.
+- `opusplan` set only where no local `model` exists: pass (Task 2 verification).
