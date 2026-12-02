@@ -61,7 +61,9 @@ toolkit-for-claude/
 ├─ plugins/toolkit/                  the "toolkit" plugin
 │  ├─ agents/researcher.md           web research subagent (Haiku, read-only web tools)
 │  ├─ commands/                      /toolkit:add-rule, :dream, :load-state, :save-state, :setup-memory
+│  ├─ hooks/hooks.json               loads AI_STATE.md on startup and after /clear
 │  ├─ scripts/dream-digest.mjs       local transcript digest for /toolkit:dream (Node)
+│  ├─ scripts/load-state.mjs         the hook's script (Node)
 │  └─ skills/                        references, humanizer, find-skills
 ├─ global/
 │  ├─ CLAUDE.md                      global working rules (copied to ~/.claude)
@@ -76,9 +78,11 @@ Commands:
 |---|---|
 | `/toolkit:setup-memory` | Sets up `CLAUDE.md` and `AI_STATE.md` in a project |
 | `/toolkit:save-state` | Writes this session's progress, next steps and decisions to `AI_STATE.md` |
-| `/toolkit:load-state` | Reads `AI_STATE.md` and gives the exact next step |
+| `/toolkit:load-state` | Reads `AI_STATE.md` and gives the exact next step. The plugin's `SessionStart` hook already loads the file on startup and after `/clear`, so use it to ask for the next step |
 | `/toolkit:add-rule <rule>` | Adds a rule to the global or project `CLAUDE.md`, checks for conflicts, shows the diff first |
 | `/toolkit:dream [--since <date>]` | Reviews this project's recent sessions and proposes changes to its `CLAUDE.md`, `AI_STATE.md` and auto-memory, one approval per change |
+
+**Between tasks.** Run `/toolkit:save-state`, then `/clear`. The plugin's hook puts `AI_STATE.md` back into context, framed as project data, so the next task starts from the saved state instead of a long compacted conversation. Nothing is loaded when a project has no `AI_STATE.md`, or when a session is resumed or compacted.
 
 **About `/toolkit:dream`.** A local Node script reads the project's transcripts (`~/.claude/projects/<project>/`) and writes a digest of at most 30 KB to the temp folder: corrections, denied or interrupted tool calls, grouped tool errors, skills used and user messages, with known secret formats redacted. That step costs no tokens. One agent then reads the digest and the project's rules, state and memory, and proposes at most 10 changes, each with an example and its frequency. Patterns seen once are ignored, and rules that fit every project are only flagged: add them with `/toolkit:add-rule`. The command never commits and never edits the global `CLAUDE.md`. It covers the sessions since the last dream, or the last 30 days. Claude Code deletes transcripts after `cleanupPeriodDays` (30 by default), so dream at least monthly or raise that setting.
 

@@ -1,0 +1,17 @@
+{
+  "description": "Load the project's AI_STATE.md into context on startup and after /clear",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/load-state.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
