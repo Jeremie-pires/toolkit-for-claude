@@ -25,3 +25,16 @@ Older entries moved out of `AI_STATE.md`, oldest first.
 - 2026-12-01 Plugin skills are switched off with `Skill(...)` deny rules — `skillOverrides` does not apply to plugin skills.
 - 2026-12-01 Plugins and MCP servers are enabled per project unless every project uses them — each one adds skills, tool names or hooks to every session.
 - 2026-12-01 The kit commits only exact allow rules — auto mode drops broad ones, and a wildcard on an interpreter, package runner, `git fetch` or `curl` runs anything.
+- 2026-11-12 Machine-local content lives in `~/.claude/rules/`, kit-deployed files belong to the kit — a file the user owns can never conflict with an update.
+- 2026-11-12 The clone is updated with `rebase --autostash` and a conflict is aborted — local commits and edits are carried over, and no half-done rebase is ever left behind.
+- 2026-11-12 Deployed files are merged three ways against a stored copy of the kit's last version — a hash alone cannot tell a local edit from an upstream change, and conflict markers never reach a file Claude Code loads.
+- 2026-11-12 Edits parked in the autostash freeze clone updates and deployed files — git leaves conflict markers in the clone, which must not be deployed.
+- 2026-11-12 A merged `statusline.js` is deployed only after `node --check` — a clean text merge can still break code.
+- 2026-11-12 Preview never rebases — it promises to write nothing, and a rebase rewrites local commits.
+- 2026-11-12 An edited file whose base is not in the history is kept in every mode; only `-Apply -Force` replaces it — no mode drops an edit silently.
+- 2026-11-12 The plugin is refreshed when it is behind the clone, not only after a pull in the same run, and never while upstream commits wait for review — a manual update or a failed refresh used to leave it stale, and the refresh installs the fork's latest commit.
+- 2026-11-12 Sync warnings reach Claude through the hook's `additionalContext`, and the rule on what to do with them lives in `global/CLAUDE.md` — the status line is not shown everywhere, and an instruction in a file the user controls is safer than one in a script's output.
+- 2026-11-12 The hook stays async — a synchronous hook would delay every startup by the fetch and plugin refresh; the context then arrives one turn later at worst.
+- 2026-11-12 Sync warnings go through a synchronous `-Report` hook plus an `asyncRewake` sync hook, replacing the async-only context — Claude's first reply waits for synchronous hooks, and a rewake lets Claude speak before any prompt; the async-only context arrived a turn late and was lost when the first prompt was edited.
+- 2026-11-12 While warnings remain, Claude sets the user's request aside and asks for a fresh session once they are fixed — resolving a conflict mid-task mixes it into the work's context.
+- 2026-11-12 Kit files are compared and merged ignoring CRLF/LF differences, while `applied` keeps the raw hash — a tool that rewrites line endings changes no line, and the state file format stays the same.
