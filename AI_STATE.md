@@ -2,31 +2,28 @@
 _Updated: 2026-12-02_
 
 ## Done
-- Safe sync and conflict context (specs `SPEC-safe-sync.md`, `SPEC-conflict-context.md`): rebase with autostash, three-way merge of deployed files, sync warnings handed to Claude at session start. Rolled out on one machine.
-- Researcher: evaluation committed in the spec; 3 of 5 success criteria pass, both delegation criteria fail at 1 of 3.
-- Lean setup (plan `tasks/plan-lean-setup.md`): Tasks 1 to 4 and 12 — caveman deny rules, "Keep your setup lean" README section with MCP scopes and an exact allow-rule table, committed allow rules for the kit tests, `settings.local.json` warning.
-- The dev clone now includes the sync clone's commits.
+- Safe sync and conflict context (specs `SPEC-safe-sync.md`, `SPEC-conflict-context.md`): rebase with autostash, three-way merge of deployed files, sync warnings handed to Claude at session start.
+- Researcher: evaluation in the spec; the delegation gap is accepted.
+- Dream: digest, proposals approved one by one, run recorded; first run on this repo closed with no proposal accepted.
+- Lean setup: MCP scopes and exact allow rules in the README, `opus` at medium effort, autocompact at 35%, the `Concise` output style instead of `caveman`, a SessionStart hook that loads `AI_STATE.md`, rules for `/goal`, `/ship` and short project `CLAUDE.md` files.
+- The dev and sync clones share one history.
 
 ## Current state
-Plugin `toolkit`: 5 commands, 3 skills, 1 agent (`researcher`), 1 script (`dream-digest.mjs`). Tests: `node --test`, `tests/review-guard.tests.ps1`, `tests/bootstrap-checks.tests.ps1`, `tests/safe-sync.tests.ps1`.
+Plugin `toolkit`: 5 commands, 3 skills, 1 agent (`researcher`), 2 scripts (`dream-digest.mjs`, `load-state.mjs`), 1 SessionStart hook. Tests: `node --test`, `tests/review-guard.tests.ps1`, `tests/bootstrap-checks.tests.ps1`, `tests/safe-sync.tests.ps1`.
 
 ## Next steps
-1. Lean setup Tasks 7 and 8 (autocompact, `opusplan`), then 5, 6, 10, 11, then 9, then the checkpoint.
-2. Close researcher Task 4 and dream Tasks 6 and 7.
-3. Fix the open issues below, then delete finished task files.
-4. Later: CI; a Node bootstrap for every OS.
+1. Roll out: push, then `bootstrap.ps1 -Apply`; check that the state is in context after a new session and after `/clear`, and the dream segment of the status line.
+2. Installs from before this release: uninstall the `caveman` plugin and remove its `Skill(caveman:...)` deny rules from the user settings.
+3. Later: CI; a Node bootstrap for every OS.
 
 ## Open issues
 - Safe sync rollout on the remaining machines: run `git -C ~/.claude-kit pull --rebase --autostash` once by hand, then `bootstrap.ps1 -Apply`.
 - Pre-rename installs: on "Marketplace 'workshop' not found", run `claude plugin marketplace add` again, then `bootstrap.ps1 -Apply`.
-- Every Claude Code feature in lean setup Tasks 5 to 10 must be confirmed in the official docs first.
-- `/ship` CI monitoring reportedly does not start on native Windows; Task 5 tries it under WSL.
+- `/ship` CI monitoring does not start on native Windows (per the docs); not tried under WSL.
 - With the researcher rule, the main model may stop at the 2-page threshold instead of delegating.
-- `bootstrap.ps1 -Apply` from inside a session is refused by the auto mode classifier; the user runs it.
+- `bootstrap.ps1` and `tests/safe-sync.tests.ps1` are refused by the auto mode classifier from inside a session; the user runs them.
 - Bash deny rules match prefixes only; documented.
 - The transcript format is undocumented.
-- The digest counts any non-zero Bash exit as a tool error, and counted the `--record` output as an error of an unknown tool.
-- `bootstrap.ps1` creates the config folder even in preview mode, and preview still runs `git fetch` in the clone.
 - `tests/safe-sync.tests.ps1` takes about 5 minutes.
 
 ## Decisions
