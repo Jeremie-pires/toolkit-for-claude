@@ -105,8 +105,19 @@ Every enabled plugin, skill and MCP server adds to what Claude reads at the star
 - **Check it now and then.** Run `/doctor` in Claude Code: it lists unused plugins, skills and MCP servers, slow hooks and an outdated version, and asks before it changes anything.
 - **Enable heavy plugins per project.** A plugin used in one project (for example `vercel@claude-plugins-official`) belongs in that project's `.claude/settings.local.json` (`"enabledPlugins": {"<plugin>@<marketplace>": true}`), not in `~/.claude/settings.json`, where it loads its skills and hooks everywhere. Set it to `false` at user scope if it is already installed there.
 - **Plugin skills can't be hidden one by one.** `skillOverrides` doesn't apply to plugin skills; turn the whole plugin off, or deny a skill with a `Skill(<plugin>:<skill>)` rule as this kit does.
-- **MCP servers added at user scope load in every project.** Run `/mcp disable <server>` in each project that doesn't need one. The toggle applies to the current project only. Don't use `claude mcp remove` for this: it deletes the server's configuration and its login tokens.
+- **Add MCP servers in the projects that use them.** `claude mcp add` uses local scope by default: the server "loads only in the project where you added it" and stays private to you. A server added with `--scope user` loads in every project.
+- **Move a user-scope server to one project.** First save its `claude mcp add` command and any API key it needs. In that project, run the same command with `--scope local`, then `claude mcp remove <name> --scope user`. Removing a remote server deletes the OAuth tokens and client registration Claude Code stored for it, so you log in again; run `claude mcp logout <name>` first if you also want the tokens revoked at the provider.
+- **Or just switch it off where you don't need it.** Toggle the server off in the `/mcp` panel. The toggle applies to the current project only and keeps the server's configuration and tokens.
 - **Be careful with "Yes, and don't ask again".** It saves an `allow` rule in the project's `.claude/settings.local.json`. Never accept it for `git fetch`, `git pull`, `gh api`, `curl`, `wget`, an interpreter (`python`, `node`) or a package runner (`npx`): a wildcard on those lets any command run without asking. Review that file from time to time and remove one-off rules.
+- **Allow exact commands only.** On entering auto mode, Claude Code drops broad rules that grant arbitrary code execution; "narrow rules like `Bash(npm test)` stay in effect".
+
+  | Allow (exact rule) | Never allow with a wildcard |
+  |---|---|
+  | Tests: `Bash(npm test)`, `Bash(node --test)` | Interpreters: `Bash(python *)`, `Bash(node *)`, `Bash(powershell *)` |
+  | Lint: `Bash(npm run lint)` | Package runners: `Bash(npx *)`, `Bash(npm run *)` |
+  | Build: `Bash(npm run build)` | `Bash(git fetch *)`, `Bash(git pull *)`: `--upload-pack=<command>` runs any program |
+  | Dev server: `Bash(npm run dev)` | `Bash(gh api *)`: any API call, writes included |
+  | A fixed local endpoint: `Bash(curl http://localhost:3000/health)` | `Bash(curl http://localhost *)`: curl takes several URLs and `-o`, so the rest of the line can fetch any site or overwrite a file |
 - **Stay up to date.** If `autoUpdates` is `false` in `~/.claude.json`, run `claude update` yourself.
 
 ## How the sync works
@@ -151,6 +162,7 @@ To keep the kit but stop auto-sync, only do step 1 for the `SessionStart` hook.
 - The Caveman Cloud skills (`caveman-setup`, `-manage`, `-optimize`, `-discover`, `-evidence-review`, `-learn`) are denied because they target a hosted service the kit doesn't use.
 - The caveman workflow skills that the skills table in `global/CLAUDE.md` replaces (`lean-build`, `investigate-first`, `surgical-patch`, `verify-and-stop`, `caveman-review`, `migration`, `safe-refactor`, `caveman-commit`, `caveman-explore`, `cavecrew`) are denied too, so the table is enforced and not only advised. The `cavecrew-*` agents stay available.
 - Never commit secrets. They belong in `.env` files or user environment variables.
+- Never commit `.claude/settings.local.json`: "Yes, and don't ask again" saves the full command there, secrets included when the command had one.
 - The third-party plugins (`agent-skills`, `caveman`) update on their own schedule. Re-check them after major updates.
 
 ## Troubleshooting

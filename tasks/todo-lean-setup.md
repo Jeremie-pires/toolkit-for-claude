@@ -1,6 +1,6 @@
 # Tasks: lean setup and workflow
 
-Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests).
+Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests), Task 4 (README MCP scopes and allow table), Task 12 (README `settings.local.json` line).
 
 ## Task 4: README on per-project MCP servers and safe allow rules
 **Description:** Extend "Keep your setup lean": add MCP servers at local scope (the default) in the projects that use them; move a user-scope server with `claude mcp add --scope local`, then `claude mcp remove <name> --scope user`, after saving its add command and credentials. Add a table of what to allow with exact rules (test, lint, build, a dev server, a fixed local endpoint) and what never gets a wildcard, including why `curl` to localhost is not safe as a prefix rule (curl takes several URLs).

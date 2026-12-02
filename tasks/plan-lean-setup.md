@@ -29,11 +29,11 @@ Task 11: project CLAUDE.md rule ── edits global/CLAUDE.md and setup-memory
 ## Remaining
 See [todo-lean-setup.md](todo-lean-setup.md) for acceptance criteria and verification.
 
-Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests).
+Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests), Task 4 (README MCP scopes and allow table), Task 12 (README `settings.local.json` line).
 
 ### Phase 1: Permissions and per-project setup
-- [ ] Task 4: README on per-project MCP servers and safe allow rules
-- [ ] Task 12: README line on never committing `settings.local.json`
+- [x] Task 4: README on per-project MCP servers and safe allow rules
+- [x] Task 12: README line on never committing `settings.local.json`
 
 ### Phase 2: Workflow
 - [ ] Task 5: `/ship` for pull requests, with CI follow-up
