@@ -10,7 +10,7 @@ Precedence: the project's `CLAUDE.md` overrides this file on any conflict. Proje
 - Anything written to a file or read by others (code, comments, docs, commit messages, PR text, `AI_STATE.md`) is never caveman. It follows the project's existing language (default English).
 
 ## Working method
-1. Work in small, verifiable steps: spec → plan → build in slices → test → review. State the step, do it, verify it, then move on.
+1. Work in small, verifiable steps: spec → plan → build in slices → test → review. State the step, do it, verify it, then move on. Run the tests after every slice. For a feature of several tasks, suggest the user set `/goal "every task of <feature> is ticked in <todo file> and <test command> passes, or stop after 30 turns"`: it only keeps the session going, each slice is still tested.
 2. Before a large or irreversible change (multi-file refactor, deletion, migration, release): present the plan and wait for approval.
 3. Stuck after 2 failed attempts: stop, report what was tried, ask. Do not pile up workarounds.
 4. Stay in scope. Report out-of-scope findings; do not fix them silently.
@@ -32,7 +32,8 @@ Use a skill only when it clearly applies. When several cover the same need, use 
 | Commits, branches, releases | `agent-skills:git-workflow-and-versioning` | `caveman:caveman-commit` (compressed messages break the prose rule above) |
 | Security (auth, sessions, input, secrets) | `agent-skills:security-and-hardening` | — |
 | UI / performance | `agent-skills:frontend-ui-engineering` / `:performance-optimization` | — |
-| Pre-release | `agent-skills:ship` | — |
+| Pull request | Built-in `/ship`, only when the user asks for one. Run `git status` first: it commits every uncommitted file, new ones included; commit `AI_STATE.md` separately. On native Windows no CI watch starts: follow with `gh pr checks <n> --watch` and fix failures | — |
+| Pre-release go/no-go | `agent-skills:ship` | built-in `/ship` |
 | Wording of user-facing text | `toolkit:humanizer` | — |
 | Library, CLI, API facts | `toolkit:references`; past 2 searches or pages, the `toolkit:researcher` agent | memory |
 
@@ -62,7 +63,8 @@ Kit sync warnings reach you as session context or as a hook reminder, at the sta
 - Write `AI_STATE.md` as if it were public: no names of people, accounts, emails, employers or clients, no local paths, credentials or access details, nothing that could be used against a person or the project. Use generic terms ("the work account", "a collaborator").
 - Tracking files (`AI_STATE.md`, specs, plans, task lists) record the project's own progress, never one user's local setup: no machine-specific cleanup, local config audits or "on this machine" steps.
 - Claude's auto-memory holds only personal preferences about how to work, never project state.
-- When resuming ("let's resume", "where are we", or the same in the user's language) and `AI_STATE.md` exists, read it first (`/toolkit:load-state`).
+- The toolkit hook loads `AI_STATE.md` on startup and after `/clear`. When resuming ("let's resume", "where are we", or the same in the user's language), answer from it; read the file (`/toolkit:load-state`) only if it is not in context. Between tasks: `/toolkit:save-state`, then suggest `/clear`.
+- A project `CLAUDE.md` holds only what the code can't tell: gotchas, conventions that differ from defaults, non-standard commands. Target under 200 lines ("target under 200 lines per CLAUDE.md file", memory docs). Procedures go in project skills, rules without exceptions in deny rules or hooks; never repeat this file.
 - At the end of a work session or milestone, run `/toolkit:save-state` and stage `AI_STATE.md` with that commit. Not on every commit.
 - Commits follow Conventional Commits unless the project says otherwise.
 

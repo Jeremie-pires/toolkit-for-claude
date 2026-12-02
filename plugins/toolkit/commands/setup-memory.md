@@ -7,7 +7,7 @@ Set up the memory files of the current project. Global rules (security, code qua
 1. **Inspect** the project: manifest files (`package.json`, `pyproject.toml`, `*.csproj`, ...), README, lint/test config, folder layout, CI files.
 
 2. **Project `CLAUDE.md`** at the root.
-   - Missing: draft it with project-specific facts only, under ~40 lines:
+   - Missing: draft it with only what the code can't tell (non-standard commands, conventions that differ from defaults, gotchas), well under 200 lines. Never copy a section or rule of the global file:
      ```markdown
      # <project name>
      <one line: what it is>
@@ -15,8 +15,6 @@ Set up the memory files of the current project. Global rules (security, code qua
      ## Stack
      ## Commands
      <install, dev, lint, type-check, test, build: exact commands>
-     ## Layout
-     <key folders and what lives there>
      ## Conventions
      <naming, patterns, language of code/docs if not English>
      ## Gotchas

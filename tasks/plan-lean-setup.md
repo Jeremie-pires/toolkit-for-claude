@@ -29,17 +29,17 @@ Task 11: project CLAUDE.md rule ── edits global/CLAUDE.md and setup-memory
 ## Remaining
 See [todo-lean-setup.md](todo-lean-setup.md) for acceptance criteria and verification.
 
-Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests), Task 4 (README MCP scopes and allow table), Task 7 (autocompact default), Task 8 (`opus` at medium effort), Task 12 (README `settings.local.json` line).
+Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests), Task 4 (README MCP scopes and allow table), Tasks 5, 6, 10, 11 (`/ship`, `/goal`, state hook, short project `CLAUDE.md` rules), Task 7 (autocompact default), Task 8 (`opus` at medium effort), Task 12 (README `settings.local.json` line).
 
 ### Phase 1: Permissions and per-project setup
 - [x] Task 4: README on per-project MCP servers and safe allow rules
 - [x] Task 12: README line on never committing `settings.local.json`
 
 ### Phase 2: Workflow
-- [ ] Task 5: `/ship` for pull requests, with CI follow-up
-- [ ] Task 6: `/goal` to finish a feature built in tested slices
-- [ ] Task 10: Load `AI_STATE.md` at startup and after `/clear`
-- [ ] Task 11: Short project `CLAUDE.md` rule
+- [x] Task 5: `/ship` for pull requests, with CI follow-up
+- [x] Task 6: `/goal` to finish a feature built in tested slices
+- [x] Task 10: Load `AI_STATE.md` at startup and after `/clear`
+- [x] Task 11: Short project `CLAUDE.md` rule
 
 ### Phase 3: Cost
 - [x] Task 7: Earlier autocompact by default
