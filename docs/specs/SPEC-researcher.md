@@ -119,3 +119,5 @@ Success criteria:
 - Less main context on at least 2 of 3 questions: fail, 1 of 3. The other two did not delegate.
 - Delegation without being asked in at least 2 of 3 runs: fail, 1 of 3. The two others stayed at the 2-page threshold, so the rule did not ask for delegation.
 - `opusplan` set only where no local `model` exists: pass (Task 2 verification).
+
+Decision (2026-12-02): keep the result and accept the gap on both delegation criteria. They failed because two questions needed only 2 pages, so the rule correctly did not ask for delegation; the one run that delegated met every other criterion. In a later working session the main model delegated twice past 2 pages without being asked. The kit default model has since changed from `opusplan` to `opus` (see the decisions log).
