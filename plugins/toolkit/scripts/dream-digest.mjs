@@ -152,6 +152,11 @@ export function errorLine(text) {
   return lines.find((l) => !/^(Error: )?Exit code \d+$/.test(l)) ?? lines[0] ?? '(empty error)';
 }
 
+// A Bash command that exits 1 with no output, as grep or diff do when they find nothing, did not fail
+function isNoMatchExit(tool, text) {
+  return tool.name === 'Bash' && /^(Error: )?Exit code 1$/.test(text.trim());
+}
+
 // Short label of a tool call: the command, file, skill or pattern it targets.
 export function describeToolUse(block) {
   const input = block?.input ?? {};
@@ -227,8 +232,9 @@ function extractSession(session, tag, found) {
         const reason = text.match(/the user said:\s*([\s\S]+)/i)?.[1];
         denied = true;
         found.interruptions.push({ date, tag, text: `denied ${describeToolUse(tool)}${reason ? ` — "${truncate(reason, 200)}"` : ''}` });
-      } else {
-        count(found.toolErrors, `${tool?.name ?? 'unknown tool'}: "${truncate(errorLine(text), 200)}"`);
+      } else if (tool && !isNoMatchExit(tool, text)) {
+        // No tool: the call was made before the window, so its result belongs to an earlier digest
+        count(found.toolErrors, `${tool.name}: "${truncate(errorLine(text), 200)}"`);
       }
     }
     const raw = textBlocks(record.message?.content).join('\n').trim();

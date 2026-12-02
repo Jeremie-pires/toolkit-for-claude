@@ -92,6 +92,19 @@ test('tool errors are grouped by tool and first meaningful line', () => {
   assert.equal(errorLine('Exit code 1'), 'Exit code 1');
 });
 
+test('a bare exit code 1 (grep or diff found nothing) and a result whose call predates the window are not errors', () => {
+  const at = '2026-10-20T00:00:00Z';
+  const call = (id, command) => ({ type: 'assistant', time: new Date(at), message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { command } }] } });
+  const fail = (id, text) => ({ type: 'user', time: new Date(at), message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content: text }] } });
+  const records = [
+    call('a', 'grep -n missing file'), fail('a', 'Exit code 1'),
+    fail('before-window', 'Exit code 1\nrecorded'),
+    call('b', 'npm test'), fail('b', 'Exit code 1\n1 failing'),
+  ];
+  const { toolErrors } = extract([{ start: new Date(at), records }]);
+  assert.deepEqual([...toolErrors], [['Bash: "1 failing"', 1]]);
+});
+
 test('skills and slash commands are counted', () => {
   const found = extract(readTranscripts(proj, since).sessions);
   assert.deepEqual([...found.skills], [['agent-skills:review', 2]]);
