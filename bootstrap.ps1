@@ -434,7 +434,8 @@ if ($Report) {
   exit 0
 }
 
-if (-not (Test-Path $claude)) { New-Item -ItemType Directory -Force $claude | Out-Null }
+# Preview writes nothing, not even the config folder; a missing settings.json reads as empty
+if ($Apply -and -not (Test-Path $claude)) { New-Item -ItemType Directory -Force $claude | Out-Null }
 
 $state = ReadJson $statePath
 if ($null -eq $state) { $state = [pscustomobject]@{} }
