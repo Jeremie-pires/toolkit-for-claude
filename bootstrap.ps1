@@ -95,6 +95,31 @@ function ToJson($o) {
   $j = $o | ConvertTo-Json -Depth 20
   return ($j -replace '\\u0027', "'" -replace '\\u003c', '<' -replace '\\u003e', '>' -replace '\\u0026', '&')
 }
+# The author's defaults: set only where the user has no value, so a local choice always wins
+$AuthorEnvDefaults = @('CLAUDE_AUTOCOMPACT_PCT_OVERRIDE')
+function Merge-AuthorDefaults($base, $cur) {
+  foreach ($k in 'autoUpdatesChannel', 'theme', 'model') {
+    if ((HasProp $base $k) -and -not (HasProp $cur $k)) { SetProp $cur $k $base.$k }
+  }
+  if (HasProp $base 'env') {
+    foreach ($n in $AuthorEnvDefaults) {
+      if (-not (HasProp $base.env $n)) { continue }
+      if (-not (HasProp $cur 'env')) { SetProp $cur 'env' ([pscustomobject]@{}) }
+      if (-not (HasProp $cur.env $n)) { SetProp $cur.env $n $base.env.$n }
+    }
+  }
+  # Per model, per field: a level saved with /effort is kept
+  if (HasProp $base 'modelSettings') {
+    if (-not (HasProp $cur 'modelSettings')) { SetProp $cur 'modelSettings' ([pscustomobject]@{}) }
+    foreach ($m in $base.modelSettings.PSObject.Properties) {
+      if (-not (HasProp $cur.modelSettings $m.Name)) { SetProp $cur.modelSettings $m.Name ([pscustomobject]@{}) }
+      foreach ($f in $m.Value.PSObject.Properties) {
+        if (-not (HasProp $cur.modelSettings.($m.Name) $f.Name)) { SetProp $cur.modelSettings.($m.Name) $f.Name $f.Value }
+      }
+    }
+  }
+}
+
 # Claude Code reads ':*' as a wildcard only at the end of a Bash rule; elsewhere it is a literal colon and the rule never matches
 function Find-MidWildcardRules($permissions) {
   foreach ($list in 'allow', 'ask', 'deny') {
@@ -469,11 +494,14 @@ if ($null -eq $base) {
   # statusLine: kit wins (portable path)
   if (HasProp $base 'statusLine') { SetProp $cur 'statusLine' $base.statusLine }
 
-  # maps: add/overwrite kit entries, keep the rest
+  # maps: add/overwrite kit entries, keep the rest (author-default env variables are set by Merge-AuthorDefaults)
   foreach ($k in 'env', 'extraKnownMarketplaces', 'enabledPlugins') {
     if (HasProp $base $k) {
       if (-not (HasProp $cur $k)) { SetProp $cur $k ([pscustomobject]@{}) }
-      foreach ($p in $base.$k.PSObject.Properties) { SetProp $cur.$k $p.Name $p.Value }
+      foreach ($p in $base.$k.PSObject.Properties) {
+        if ($k -eq 'env' -and $AuthorEnvDefaults -contains $p.Name) { continue }
+        SetProp $cur.$k $p.Name $p.Value
+      }
     }
   }
 
@@ -509,10 +537,7 @@ if ($null -eq $base) {
     }
   }
 
-  # defaults: only when missing locally
-  foreach ($k in 'autoUpdatesChannel', 'theme', 'model') {
-    if ((HasProp $base $k) -and -not (HasProp $cur $k)) { SetProp $cur $k $base.$k }
-  }
+  Merge-AuthorDefaults $base $cur
 
   $after = ToJson $cur
   $valid = $true

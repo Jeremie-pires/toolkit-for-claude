@@ -5,11 +5,14 @@ $ErrorActionPreference = 'Stop'
 # Load only the functions under test, so the script itself never runs
 $bootstrap = Join-Path $PSScriptRoot '..\bootstrap.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($bootstrap, [ref]$null, [ref]$null)
-foreach ($name in 'HasProp', 'Find-MidWildcardRules', 'Find-ShadowedSkills', 'Set-ConfigDirPaths', 'Get-HeldChanges') {
+foreach ($name in 'HasProp', 'SetProp', 'Merge-AuthorDefaults', 'Find-MidWildcardRules', 'Find-ShadowedSkills', 'Set-ConfigDirPaths', 'Get-HeldChanges') {
   $fn = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true)
   if (-not $fn) { throw "$name not found in bootstrap.ps1" }
   Invoke-Expression $fn.Extent.Text
 }
+$assign = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$AuthorEnvDefaults' }, $true)
+if (-not $assign) { throw '$AuthorEnvDefaults not found in bootstrap.ps1' }
+Invoke-Expression $assign.Extent.Text
 
 $failed = 0
 $total = 0
@@ -26,6 +29,23 @@ $permissions = [pscustomobject]@{
 }
 Check 'mid-pattern :* is flagged, trailing :* and non-Bash rules are not' (Find-MidWildcardRules $permissions) @('Bash(git:* push)', 'Bash(rm:* -rf)')
 Check 'no permission lists' (Find-MidWildcardRules ([pscustomobject]@{})) @()
+
+$kitBase = Get-Content (Join-Path $PSScriptRoot '..\global\settings.base.json') -Raw | ConvertFrom-Json
+$empty = [pscustomobject]@{}
+Merge-AuthorDefaults $kitBase $empty
+Check 'author defaults set when absent: model' $empty.model 'opus'
+Check 'author defaults set when absent: autocompact' $empty.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE '35'
+Check 'author defaults set when absent: effort' $empty.modelSettings.'claude-opus-5-5'.effortLevel 'medium'
+$mine = [pscustomobject]@{
+  model         = 'sonnet'
+  env           = [pscustomobject]@{ CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = '80' }
+  modelSettings = [pscustomobject]@{ 'claude-opus-5-5' = [pscustomobject]@{ effortLevel = 'xhigh'; autoCompactWindow = 'auto' } }
+}
+Merge-AuthorDefaults $kitBase $mine
+Check 'user model kept' $mine.model 'sonnet'
+Check 'user autocompact kept' $mine.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE '80'
+Check 'user effort kept, other fields untouched' (@($mine.modelSettings.'claude-opus-5-5'.effortLevel, $mine.modelSettings.'claude-opus-5-5'.autoCompactWindow)) @('xhigh', 'auto')
+Check 'no opusplan left in base settings' ((Get-Content (Join-Path $PSScriptRoot '..\global\settings.base.json') -Raw) -match 'opusplan') $false
 
 function NewBase {
   [pscustomobject]@{

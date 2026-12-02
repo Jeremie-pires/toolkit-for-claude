@@ -29,7 +29,7 @@ Task 11: project CLAUDE.md rule ── edits global/CLAUDE.md and setup-memory
 ## Remaining
 See [todo-lean-setup.md](todo-lean-setup.md) for acceptance criteria and verification.
 
-Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests), Task 4 (README MCP scopes and allow table), Task 12 (README `settings.local.json` line).
+Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 3 (allow rules for the kit tests), Task 4 (README MCP scopes and allow table), Task 7 (autocompact default), Task 8 (`opus` at medium effort), Task 12 (README `settings.local.json` line).
 
 ### Phase 1: Permissions and per-project setup
 - [x] Task 4: README on per-project MCP servers and safe allow rules
@@ -42,8 +42,8 @@ Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 
 - [ ] Task 11: Short project `CLAUDE.md` rule
 
 ### Phase 3: Cost
-- [ ] Task 7: Earlier autocompact by default
-- [ ] Task 8: Drop `opusplan` for `opus` at medium effort
+- [x] Task 7: Earlier autocompact by default
+- [x] Task 8: Drop `opusplan` for `opus` at medium effort
 - [ ] Task 9: Caveman versus the built-in concise style
 
 ### Checkpoint (complete)

@@ -4,7 +4,8 @@
     "command": "node \"$HOME/.claude/statusline.js\""
   },
   "env": {
-    "DO_NOT_TRACK": "1"
+    "DO_NOT_TRACK": "1",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "35"
   },
   "permissions": {
     "ask": [
@@ -78,5 +79,8 @@
   },
   "autoUpdatesChannel": "latest",
   "theme": "dark",
-  "model": "opusplan"
+  "model": "opus",
+  "modelSettings": {
+    "claude-opus-5-5": { "effortLevel": "medium" }
+  }
 }
