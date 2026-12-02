@@ -4,10 +4,10 @@ Precedence: the project's `CLAUDE.md` overrides this file on any conflict. Proje
 
 ## Language & verbosity
 - Chat language: reply in the language the user writes in. A personal rule (see `~/.claude/rules/`) can pin one language.
-- Execution (doing a task, status updates, confirmations): `caveman` voice, terse. No recap, no restating the request.
-- Discussion (the user asks a question, wants an explanation, Q&A, a decision to make): normal full prose. This overrides `caveman` for these turns. Go back to terse when execution resumes.
+- Execution (doing a task, status updates, confirmations): terse, the `Concise` output style. Lead with the result; no recap, no restating the request.
+- Discussion (the user asks a question, wants an explanation, Q&A, a decision to make): normal full prose. This overrides the terse voice for these turns. Go back to terse when execution resumes.
 - Always full prose: security warnings, irreversible actions, questions or options put to the user.
-- Anything written to a file or read by others (code, comments, docs, commit messages, PR text, `AI_STATE.md`) is never caveman. It follows the project's existing language (default English).
+- Anything written to a file or read by others (code, comments, docs, commit messages, PR text, `AI_STATE.md`) is never terse shorthand. It follows the project's existing language (default English).
 
 ## Working method
 1. Work in small, verifiable steps: spec → plan → build in slices → test → review. State the step, do it, verify it, then move on. Run the tests after every slice. For a feature of several tasks, suggest the user set `/goal "every task of <feature> is ticked in <todo file> and <test command> passes, or stop after 30 turns"`: it only keeps the session going, each slice is still tested.
@@ -22,14 +22,14 @@ Use a skill only when it clearly applies. When several cover the same need, use 
 | Need | Use | Instead of |
 |---|---|---|
 | Vague request, unclear intent | `agent-skills:interview-me` | — |
-| Spec / plan / build | `agent-skills:spec`, `:plan`, `:build` | `caveman:lean-build` |
-| Bug, failing test | `agent-skills:debugging-and-error-recovery` | `caveman:investigate-first`, `caveman:surgical-patch` |
-| Tests, prove it works | `agent-skills:test` | `caveman:verify-and-stop` |
-| Code review | Built-in `/code-review low` at each plan checkpoint and before a push; `agent-skills:review` for an in-depth review before a release | `caveman:caveman-review` |
-| Simplify / refactor | `agent-skills:code-simplify` | built-in `/simplify`, `caveman:safe-refactor` |
-| Migration, deprecation | `agent-skills:deprecation-and-migration` | `caveman:migration` |
-| Explore a codebase | built-in `Explore` agent | `caveman:caveman-explore`, `caveman:cavecrew-investigator` |
-| Commits, branches, releases | `agent-skills:git-workflow-and-versioning` | `caveman:caveman-commit` (compressed messages break the prose rule above) |
+| Spec / plan / build | `agent-skills:spec`, `:plan`, `:build` | — |
+| Bug, failing test | `agent-skills:debugging-and-error-recovery` | — |
+| Tests, prove it works | `agent-skills:test` | — |
+| Code review | Built-in `/code-review low` at each plan checkpoint and before a push; `agent-skills:review` for an in-depth review before a release | — |
+| Simplify / refactor | `agent-skills:code-simplify` | built-in `/simplify` |
+| Migration, deprecation | `agent-skills:deprecation-and-migration` | — |
+| Explore a codebase | built-in `Explore` agent | — |
+| Commits, branches, releases | `agent-skills:git-workflow-and-versioning` | — |
 | Security (auth, sessions, input, secrets) | `agent-skills:security-and-hardening` | — |
 | UI / performance | `agent-skills:frontend-ui-engineering` / `:performance-optimization` | — |
 | Pull request | Built-in `/ship`, only when the user asks for one. Run `git status` first: it commits every uncommitted file, new ones included; commit `AI_STATE.md` separately. On native Windows no CI watch starts: follow with `gh pr checks <n> --watch` and fix failures | — |

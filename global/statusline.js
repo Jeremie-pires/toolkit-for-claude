@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Claude Code status line: one Node process per refresh, no external deps.
-// Line 1: model | project | branch | caveman mode | kit sync warnings | days since the last /toolkit:dream
+// Line 1: model | project | branch | kit sync warnings | days since the last /toolkit:dream
 // Line 2: context bar | quota (5h/7d windows, or a spend limit when one is set) | session cost and duration
 'use strict';
 
@@ -76,14 +76,6 @@ function claudeDir() {
   return process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 }
 
-function cavemanMode() {
-  try {
-    return fs.readFileSync(path.join(claudeDir(), '.caveman-active'), 'utf8').trim();
-  } catch {
-    return '';
-  }
-}
-
 // bootstrap.ps1 records sync warnings here; surface them so a skipped update is not silent
 function kitWarnings() {
   try {
@@ -142,7 +134,6 @@ function session(cost) {
 const d = readInput();
 const dir = d.workspace?.project_dir || d.workspace?.current_dir || d.cwd || process.cwd();
 const branch = gitBranch(dir);
-const mode = cavemanMode();
 const kitWarn = kitWarnings();
 // Only git projects get the reminder, so home or temp folders stay quiet
 const dream = branch ? dreamReminder(dir) : '';
@@ -151,7 +142,6 @@ const line1 = [
   `${C.cyan}${BOLD}${d.model?.display_name || '?'}${R}`,
   `${C.mag}${path.basename(dir)}${R}`,
   branch && `${C.white}⎇ ${branch}${R}`,
-  mode && mode !== 'off' && `${DIM}caveman:${mode}${R}`,
   kitWarn > 0 && `${C.orange}kit! (${kitWarn}, see ~/.claude/claude-kit-sync.json)${R}`,
   dream,
 ].filter(Boolean).join(SEP);

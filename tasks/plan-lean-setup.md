@@ -44,7 +44,7 @@ Done: Task 1 (caveman deny rules), Task 2 (README "Keep your setup lean"), Task 
 ### Phase 3: Cost
 - [x] Task 7: Earlier autocompact by default
 - [x] Task 8: Drop `opusplan` for `opus` at medium effort
-- [ ] Task 9: Caveman versus the built-in concise style
+- [x] Task 9: Caveman versus the built-in concise style
 
 ### Checkpoint (complete)
 - [ ] Tests pass; `/code-review low`; one shared history between the dev and sync clones; push; `bootstrap.ps1 -Apply`; `/toolkit:save-state`

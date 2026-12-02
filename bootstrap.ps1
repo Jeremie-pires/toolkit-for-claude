@@ -98,7 +98,7 @@ function ToJson($o) {
 # The author's defaults: set only where the user has no value, so a local choice always wins
 $AuthorEnvDefaults = @('CLAUDE_AUTOCOMPACT_PCT_OVERRIDE')
 function Merge-AuthorDefaults($base, $cur) {
-  foreach ($k in 'autoUpdatesChannel', 'theme', 'model') {
+  foreach ($k in 'autoUpdatesChannel', 'theme', 'model', 'outputStyle') {
     if ((HasProp $base $k) -and -not (HasProp $cur $k)) { SetProp $cur $k $base.$k }
   }
   if (HasProp $base 'env') {

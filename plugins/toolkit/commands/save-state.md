@@ -30,7 +30,7 @@ Rules:
 - Rewrite every section except "Decisions". Append new decisions to "Decisions"; never delete or rewrite existing entries.
 - "Done" covers the current milestone only. Drop items that no longer help to resume work.
 - Whole file under 500 words. If "Decisions" grows past ~20 entries, propose moving the oldest ones to `docs/decisions.md`.
-- Facts only, full sentences where needed, no filler, no caveman style. No secrets, tokens or credentials.
+- Facts only, full sentences where needed, no filler, no shorthand. No secrets, tokens or credentials.
 - Write it as if it were public: no names of people, accounts, emails, employers or clients, no local paths or access details. Use generic terms ("the work account", "a collaborator").
 - Record the project's own progress, never one user's local setup: no machine-specific cleanup, local config audits or "on this machine" steps.
 - Before reporting, re-read the file for any detail that breaks the two rules above.

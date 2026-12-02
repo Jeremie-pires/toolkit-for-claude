@@ -33,3 +33,4 @@ Plugin `toolkit`: 5 commands, 3 skills, 1 agent (`researcher`), 1 script (`dream
 - 2026-12-02 Drop `opusplan` for `opus` at medium effort — each model has its own prompt cache, so every plan mode switch re-reads the whole conversation uncached.
 - 2026-12-02 Features are built slice by slice with tests after each slice; `/goal` only carries the session to the end of the feature — fewer prompts without losing per-slice checks.
 - 2026-12-02 Between tasks: `/toolkit:save-state`, then `/clear`, with the state loaded by a hook — saving before compaction keeps detail, and a cleared session costs less than a compacted one.
+- 2026-12-02 The built-in `Concise` output style replaces the `caveman` plugin — 34 to 46% fewer output tokens on 3 tasks with the same core facts, and one plugin fewer to load (`docs/specs/SPEC-output-style.md`).

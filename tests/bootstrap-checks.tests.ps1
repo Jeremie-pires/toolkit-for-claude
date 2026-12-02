@@ -34,15 +34,18 @@ $kitBase = Get-Content (Join-Path $PSScriptRoot '..\global\settings.base.json') 
 $empty = [pscustomobject]@{}
 Merge-AuthorDefaults $kitBase $empty
 Check 'author defaults set when absent: model' $empty.model 'opus'
+Check 'author defaults set when absent: output style' $empty.outputStyle 'Concise'
 Check 'author defaults set when absent: autocompact' $empty.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE '35'
 Check 'author defaults set when absent: effort' $empty.modelSettings.'claude-opus-5-5'.effortLevel 'medium'
 $mine = [pscustomobject]@{
   model         = 'sonnet'
+  outputStyle   = 'Explanatory'
   env           = [pscustomobject]@{ CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = '80' }
   modelSettings = [pscustomobject]@{ 'claude-opus-5-5' = [pscustomobject]@{ effortLevel = 'xhigh'; autoCompactWindow = 'auto' } }
 }
 Merge-AuthorDefaults $kitBase $mine
 Check 'user model kept' $mine.model 'sonnet'
+Check 'user output style kept' $mine.outputStyle 'Explanatory'
 Check 'user autocompact kept' $mine.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE '80'
 Check 'user effort kept, other fields untouched' (@($mine.modelSettings.'claude-opus-5-5'.effortLevel, $mine.modelSettings.'claude-opus-5-5'.autoCompactWindow)) @('xhigh', 'auto')
 Check 'no opusplan left in base settings' ((Get-Content (Join-Path $PSScriptRoot '..\global\settings.base.json') -Raw) -match 'opusplan') $false

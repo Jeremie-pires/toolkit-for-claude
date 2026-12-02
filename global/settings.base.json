@@ -26,36 +26,16 @@
       "Read(.env)",
       "Read(.env.*)",
       "Read(!.env.example)",
-      "Read(~/.claude/settings.json.bak-*)",
-      "Skill(caveman:caveman-setup)",
-      "Skill(caveman:caveman-manage)",
-      "Skill(caveman:caveman-optimize)",
-      "Skill(caveman:caveman-discover)",
-      "Skill(caveman:caveman-evidence-review)",
-      "Skill(caveman:caveman-learn)",
-      "Skill(caveman:lean-build)",
-      "Skill(caveman:investigate-first)",
-      "Skill(caveman:surgical-patch)",
-      "Skill(caveman:verify-and-stop)",
-      "Skill(caveman:caveman-review)",
-      "Skill(caveman:migration)",
-      "Skill(caveman:safe-refactor)",
-      "Skill(caveman:caveman-commit)",
-      "Skill(caveman:caveman-explore)",
-      "Skill(caveman:cavecrew)"
+      "Read(~/.claude/settings.json.bak-*)"
     ]
   },
   "extraKnownMarketplaces": {
     "addy-agent-skills": {
       "source": { "source": "git", "url": "https://github.com/addyosmani/agent-skills.git" }
-    },
-    "caveman": {
-      "source": { "source": "github", "repo": "JuliusBrussee/caveman" }
     }
   },
   "enabledPlugins": {
     "agent-skills@addy-agent-skills": true,
-    "caveman@caveman": true,
     "toolkit@workshop": true
   },
   "hooks": {
@@ -80,6 +60,7 @@
   "autoUpdatesChannel": "latest",
   "theme": "dark",
   "model": "opus",
+  "outputStyle": "Concise",
   "modelSettings": {
     "claude-opus-5-5": { "effortLevel": "medium" }
   }

@@ -31,7 +31,7 @@ You need Windows 10/11 with PowerShell 5.1+, [Git for Windows](https://git-scm.c
    & $HOME\.claude-kit\bootstrap.ps1 -Apply   # writes it, with backups
    ```
 
-4. **Restart Claude Code** and run `/plugin list`. You should see `toolkit@workshop`, `caveman@caveman` and `agent-skills@addy-agent-skills`. Claude Code may show its own one-time prompts at first launch; the kit doesn't cause them.
+4. **Restart Claude Code** and run `/plugin list`. You should see `toolkit@workshop` and `agent-skills@addy-agent-skills`. Claude Code may show its own one-time prompts at first launch; the kit doesn't cause them.
 
 If your fork is private, clone it with the GitHub CLI instead: `gh repo clone <you>/toolkit-for-claude $HOME\.claude-kit` (after `gh auth login`).
 
@@ -92,7 +92,9 @@ Commands:
 
 **About the `researcher` agent.** A global rule sends any web research that needs more than 2 searches or pages to `toolkit:researcher`, so you don't have to ask for it. The agent runs on Haiku with only `WebSearch` and `WebFetch`, and the fetched pages stay out of your main conversation. It favours official docs and returns three sections: findings, each with a URL and a quote copied word for word, the sub-questions it could not confirm, and the sources that disagree. It decides and changes nothing. The main model checks one quote per answer before relying on it. To run research inline, say so in your request.
 
-The kit also enables two third-party plugins: [`agent-skills`](https://github.com/addyosmani/agent-skills) (spec, plan, build, test and review workflows) and [`caveman`](https://github.com/JuliusBrussee/caveman) (a terse chat voice that saves tokens). The global rules route work between them. Remove either one from `global/settings.base.json` if you don't want it, and update the skills table in `global/CLAUDE.md` to match.
+The kit also enables one third-party plugin, [`agent-skills`](https://github.com/addyosmani/agent-skills) (spec, plan, build, test and review workflows), and the global rules route work to it. Remove it from `global/settings.base.json` if you don't want it, and update the skills table in `global/CLAUDE.md` to match.
+
+**Terse replies without a plugin.** The kit sets Claude Code's built-in `Concise` output style: "Responses lead with the result and leave out preamble, narration, and recaps" (output styles docs). It replaced the `caveman` plugin after a comparison on 3 tasks: 34 to 46% fewer output tokens, the same core facts, and about 9,600 fewer input tokens per session on 2 of the 3 runs ([SPEC-output-style](docs/specs/SPEC-output-style.md)). Installs from before the switch keep `caveman` until you run `claude plugin uninstall caveman@caveman` and delete the `Skill(caveman:...)` rules from `~/.claude/settings.json`.
 
 ## Make it yours
 
@@ -100,7 +102,7 @@ The kit also enables two third-party plugins: [`agent-skills`](https://github.co
 - **Machine-local content** (reply language, tone, brand guidelines, anything that belongs to one machine or that you don't want in the repo): put it in `~/.claude/rules/`, for example `~/.claude/rules/personal.md` with `- Chat language: always French.` Claude Code loads every `.md` file in that folder in every project. The kit creates the folder if it is missing and never writes inside it.
 
   <a id="who-owns-what"></a>**Who owns what.** The files the kit deploys (`~/.claude/CLAUDE.md`, `~/.claude/statusline.js`) belong to the kit: change them in your fork. What belongs to one machine goes in `~/.claude/rules/`. If you edit a kit file in place anyway, the sync merges your edit with kit updates instead of overwriting it (see [How the sync works](#how-the-sync-works)), but a file you own is never at risk of a conflict.
-- **Settings**: edit `global/settings.base.json`. Keep it free of absolute paths and project-specific blocks. `theme`, `model`, `autoUpdatesChannel`, the `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` variable and each `modelSettings` field are the author's defaults: they are only set when your `settings.json` has no value, so change or remove them freely.
+- **Settings**: edit `global/settings.base.json`. Keep it free of absolute paths and project-specific blocks. `theme`, `model`, `outputStyle`, `autoUpdatesChannel`, the `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` variable and each `modelSettings` field are the author's defaults: they are only set when your `settings.json` has no value, so change or remove them freely.
   - `model` is `opus` with `effortLevel` `medium` for `claude-opus-5-5`. One model per session keeps the prompt cache: "each model has its own prompt cache, so the first request after a switch re-reads the whole conversation uncached" (settings docs), which is what `opusplan` did on every plan mode change. Opus 5.5 ignores a top-level `effortLevel` in `~/.claude/settings.json`, so the level sits under `modelSettings`; `/effort` saves your own level there and the kit keeps it. Raise effort with `/effort high` for a hard task. The built-in `/code-review` runs in your session, on its model.
   - `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is `35`: compaction triggers at 35% of the auto-compact window instead of near its end, so each later turn re-reads a smaller context. The docs: "Lower values compact earlier in that window". Better still, run `/toolkit:save-state` and `/clear` between tasks.
 - **Commands and skills**: add a file to `plugins/toolkit/commands/` (with a `description` frontmatter) or `plugins/toolkit/skills/<name>/SKILL.md`, run `claude plugin validate .`, commit and push. `plugin.json` has no `version` on purpose: the plugin follows your commits, so you don't need to bump anything.
@@ -116,7 +118,7 @@ Every enabled plugin, skill and MCP server adds to what Claude reads at the star
 
 - **Check it now and then.** Run `/doctor` in Claude Code: it lists unused plugins, skills and MCP servers, slow hooks and an outdated version, and asks before it changes anything.
 - **Enable heavy plugins per project.** A plugin used in one project (for example `vercel@claude-plugins-official`) belongs in that project's `.claude/settings.local.json` (`"enabledPlugins": {"<plugin>@<marketplace>": true}`), not in `~/.claude/settings.json`, where it loads its skills and hooks everywhere. Set it to `false` at user scope if it is already installed there.
-- **Plugin skills can't be hidden one by one.** `skillOverrides` doesn't apply to plugin skills; turn the whole plugin off, or deny a skill with a `Skill(<plugin>:<skill>)` rule as this kit does.
+- **Plugin skills can't be hidden one by one.** `skillOverrides` doesn't apply to plugin skills; turn the whole plugin off, or deny a skill with a `Skill(<plugin>:<skill>)` rule.
 - **Add MCP servers in the projects that use them.** `claude mcp add` uses local scope by default: the server "loads only in the project where you added it" and stays private to you. A server added with `--scope user` loads in every project.
 - **Move a user-scope server to one project.** First save its `claude mcp add` command and any API key it needs. In that project, run the same command with `--scope local`, then `claude mcp remove <name> --scope user`. Removing a remote server deletes the OAuth tokens and client registration Claude Code stored for it, so you log in again; run `claude mcp logout <name>` first if you also want the tokens revoked at the provider.
 - **Or just switch it off where you don't need it.** Toggle the server off in the `/mcp` panel. The toggle applies to the current project only and keeps the server's configuration and tokens.
@@ -181,11 +183,9 @@ To keep the kit but stop auto-sync, only do step 1 for the `SessionStart` hooks.
 - **The sync hook runs `bootstrap.ps1` from your clone at every launch.** Anyone who can push to that repo can run code on your machines. That's why you install from your own fork and review upstream changes before syncing them. Auto-sync also holds back any change to the files that run code until you apply it by hand. Turn on 2FA on your GitHub account, and check `git log` after a pull you didn't expect.
 - **Keep API credentials out of `settings.json`.** Tokens such as `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY` must not live in its `env` block: the file is backed up on every change, so the token would end up in several plain-text copies. Set the token as a user environment variable instead (PowerShell: `[Environment]::SetEnvironmentVariable('ANTHROPIC_AUTH_TOKEN', '<token>', 'User')`, then restart the terminal), remove it from `settings.json` and delete the old `settings.json.bak-*` files. The bootstrap raises a warning while one is present.
 - **Default permissions** (`global/settings.base.json`): `git push` asks first. Force-push, `reset --hard`, `clean -f*`, `branch -D` and the common `rm -rf` spellings are denied. `.env` and `.env.*` files (except `.env.example`) can't be read at any depth, and neither can the `settings.json` backups. Bash rules match command prefixes only, so `/bin/rm -rf` or `bash -c "..."` get through. Claude Code's own permission prompts and the sandbox remain the real safety net.
-- The Caveman Cloud skills (`caveman-setup`, `-manage`, `-optimize`, `-discover`, `-evidence-review`, `-learn`) are denied because they target a hosted service the kit doesn't use.
-- The caveman workflow skills that the skills table in `global/CLAUDE.md` replaces (`lean-build`, `investigate-first`, `surgical-patch`, `verify-and-stop`, `caveman-review`, `migration`, `safe-refactor`, `caveman-commit`, `caveman-explore`, `cavecrew`) are denied too, so the table is enforced and not only advised. The `cavecrew-*` agents stay available.
 - Never commit secrets. They belong in `.env` files or user environment variables.
 - Never commit `.claude/settings.local.json`: "Yes, and don't ask again" saves the full command there, secrets included when the command had one.
-- The third-party plugins (`agent-skills`, `caveman`) update on their own schedule. Re-check them after major updates.
+- The third-party plugin `agent-skills` updates on its own schedule. Re-check them after major updates.
 
 ## Troubleshooting
 
@@ -236,7 +236,7 @@ Audience: an AI coding agent (Claude Code) asked by the user to install, update 
    - `~/.claude/settings.json` parses as JSON and contains `toolkit@workshop` in `enabledPlugins`, the `workshop` marketplace pointing at the clone's origin, and a `SessionStart` hook that calls `bootstrap.ps1`.
    - `~/.claude/CLAUDE.md` and `~/.claude/statusline.js` exist, and `~/.claude/claude-kit-sync.json` has an empty `warnings` list.
    - `.bak-<timestamp>` copies exist for anything that was replaced.
-   - `claude plugin list` shows `toolkit@workshop`, `caveman@caveman` and `agent-skills@addy-agent-skills` as installed and enabled. `-Apply` installs them itself. If it printed `! install failed`, retry with `claude plugin install <id> --scope user`, and if that fails too, give the user the `/plugin install <id>` commands.
+   - `claude plugin list` shows `toolkit@workshop` and `agent-skills@addy-agent-skills` as installed and enabled. `-Apply` installs them itself. If it printed `! install failed`, retry with `claude plugin install <id> --scope user`, and if that fails too, give the user the `/plugin install <id>` commands.
 8. **Tell the user** to restart Claude Code, then check `/plugin list` and that `/toolkit:add-rule` is available. Mention that Claude Code may show its own one-time prompts at first launch (for example the fullscreen option), which the kit doesn't cause.
 9. **Report** in a few lines: files changed, backup paths, anything skipped or failed.
 
