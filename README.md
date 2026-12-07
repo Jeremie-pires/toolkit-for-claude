@@ -185,7 +185,7 @@ To keep the kit but stop auto-sync, only do step 1 for the `SessionStart` hooks.
 - **Default permissions** (`global/settings.base.json`): `git push` asks first. Force-push, `reset --hard`, `clean -f*`, `branch -D` and the common `rm -rf` spellings are denied. `.env` and `.env.*` files (except `.env.example`) can't be read at any depth, and neither can the `settings.json` backups. Bash rules match command prefixes only, so `/bin/rm -rf` or `bash -c "..."` get through. Claude Code's own permission prompts and the sandbox remain the real safety net.
 - Never commit secrets. They belong in `.env` files or user environment variables.
 - Never commit `.claude/settings.local.json`: "Yes, and don't ask again" saves the full command there, secrets included when the command had one.
-- The third-party plugin `agent-skills` updates on its own schedule. Re-check them after major updates.
+- The kit turns on auto-update for the third-party `agent-skills` marketplace (`autoUpdate` in `global/settings.base.json`), so Claude Code installs its new versions at startup without review. Claude Code leaves auto-update off for third-party marketplaces by default; remove the key to go back to updating by hand with `claude plugin update agent-skills@addy-agent-skills`. Turning auto-update off in `/plugin` lasts only until the next sync, which restores the kit's value.
 
 ## Troubleshooting
 

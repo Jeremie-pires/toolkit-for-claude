@@ -31,7 +31,8 @@
   },
   "extraKnownMarketplaces": {
     "addy-agent-skills": {
-      "source": { "source": "git", "url": "https://github.com/addyosmani/agent-skills.git" }
+      "source": { "source": "git", "url": "https://github.com/addyosmani/agent-skills.git" },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
