@@ -1,0 +1,9 @@
+# Save as .trivyignore at the repository root.
+# One entry per accepted CVE, never a category ("base image CVEs are fine" also hides openssl).
+# Each entry states why the risk is acceptable, who accepted it and when to review it:
+# an acceptance without a date becomes permanent by oversight.
+# Prefer narrowing the scan (for example to the application's dependencies) over ignoring a CVE.
+#
+# CVE-YYYY-NNNNN: <package> from the base image. Not reachable: <why>.
+# Accepted YYYY-MM-DD by <role>, review by YYYY-MM-DD.
+# CVE-YYYY-NNNNN

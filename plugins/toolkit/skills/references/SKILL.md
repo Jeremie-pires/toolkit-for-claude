@@ -34,12 +34,14 @@ Default choice: Lucide; brands: Simple Icons. Inline SVG, `currentColor`, an acc
 ## Security
 | Topic | Source |
 |---|---|
-| Top risks | https://owasp.org/www-project-top-ten |
+| Top risks (Top 10:2025) | https://top10.owasp.org/2025 |
 | How-to cheat sheets (auth, sessions, XSS, SSRF…) | https://cheatsheetseries.owasp.org |
 | Verification requirements | https://owasp.org/www-project-application-security-verification-standard |
 | Weakness catalog / vulnerabilities | https://cwe.mitre.org · https://nvd.nist.gov |
 | Headers / TLS check | https://securityheaders.com · https://observatory.mozilla.org |
 | Dependency advisories | https://github.com/advisories · https://www.npmjs.com/advisories |
+| CI / supply chain | https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions · https://github.com/zizmorcore/zizmor · https://github.com/rhysd/actionlint |
+| Image scan / SBOM | https://trivy.dev/docs/latest · https://cyclonedx.org |
 
 ## Accessibility
 https://www.w3.org/WAI/WCAG22/quickref · https://www.w3.org/WAI/ARIA/apg
@@ -51,7 +53,7 @@ https://www.w3.org/WAI/WCAG22/quickref · https://www.w3.org/WAI/ARIA/apg
 | GitHub / Actions | https://docs.github.com |
 | Vercel | https://vercel.com/docs |
 | Cloudflare (Workers, Pages, DNS) | https://developers.cloudflare.com |
-| Docker / Compose | https://docs.docker.com |
+| Docker / Compose | https://docs.docker.com · https://docs.docker.com/build/building/best-practices |
 | Caddy / Nginx | https://caddyserver.com/docs · https://nginx.org/en/docs |
 | pnpm / npm | https://pnpm.io · https://docs.npmjs.com |
 | ESLint / Prettier | https://eslint.org/docs · https://prettier.io/docs |

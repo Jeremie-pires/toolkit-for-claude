@@ -1,0 +1,14 @@
+# Save as .dockerignore at the repository root.
+# Keeps the build context small and keeps secrets and local state out of the image.
+.git
+.github
+node_modules
+dist
+target
+coverage
+*.log
+.env
+.env.*
+!.env.example
+Dockerfile
+.dockerignore

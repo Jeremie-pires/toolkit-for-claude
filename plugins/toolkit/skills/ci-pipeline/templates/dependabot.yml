@@ -1,0 +1,34 @@
+# Save as .github/dependabot.yml
+# The github-actions block is common to every repository; the others depend on the repository's stack
+# (npm, maven, docker...). Copy this file per repository: GitHub reads it only from its own repository.
+version: 2
+updates:
+  # Keeps the pinned action SHAs current. Review each PR: check that the "# vX.Y.Z" comment
+  # still matches the new SHA, and read the action's release notes.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm # or maven, pip, gradle...
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # a new release waits a week before Dependabot proposes it (version updates only)
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Base images in the Dockerfile, tag and digest.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

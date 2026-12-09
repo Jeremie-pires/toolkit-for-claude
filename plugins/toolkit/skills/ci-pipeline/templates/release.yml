@@ -1,0 +1,135 @@
+# Save as .github/workflows/release.yml
+# The order of the steps is the contract: refuse before spending, check the exact bytes,
+# then publish in one atomic call. The version is derived from Conventional Commits, never typed;
+# the human only picks the channel.
+# Needs: squash merges with the pull request title as the commit message (the title is what the
+# version and the notes are read from), a cliff.toml, and image.yml having pushed sha-<SHA>.
+# Turn on immutable releases in the repository settings: a published tag and its assets cannot change.
+name: Release
+
+on:
+  workflow_dispatch: # the only trigger
+    inputs:
+      channel:
+        description: Publish as
+        type: choice
+        options: [prerelease, latest]
+        default: prerelease
+
+concurrency:
+  group: release
+  cancel-in-progress: false # a cancel between "create" and the asset upload leaves an empty release
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the release
+      packages: write # add the version tag to the image
+      checks: read # read CI's result on this SHA
+    steps:
+      # 1. Refusals: nothing below builds or publishes until all of them pass.
+      - name: Refuse a release outside main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "releases are cut from main only"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the version is computed from every tag; a shallow clone gets it wrong
+          persist-credentials: false # later steps and actions must not read the token from .git/config
+
+      # The next version and its notes, from the commits since the last tag (feat: minor, fix: patch).
+      - name: Compute the version and the notes
+        id: cliff
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          args: --bump --unreleased --strip all
+        env:
+          OUTPUT: notes.md
+      - name: Read the version
+        id: v
+        env:
+          BUMPED: ${{ steps.cliff.outputs.version }}
+        run: |
+          version=${BUMPED#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a version: $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse to overwrite a tag
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "v$VERSION already exists: ship a new commit to release again"
+            exit 1
+          fi
+
+      # Branch rules prove that only checked code entered main. This proves that this exact SHA was built:
+      # a squash merge creates a new commit that the pull request's runs never saw.
+      - name: Require green CI on this SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for check in ci-gate image; do
+            conclusion=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$check" \
+              --jq '.check_runs[0].conclusion // "missing"')
+            [ "$conclusion" = success ] || { echo "$check on $GITHUB_SHA: $conclusion"; exit 1; }
+          done
+
+      # 2. Check the exact bytes about to ship: a CVE published since the CI run stops here.
+      - name: Image reference
+        id: image
+        run: |
+          echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "built=ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan the image (same threshold as the pull request)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.70.0
+          image-ref: ${{ steps.image.outputs.built }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.70.0
+          image-ref: ${{ steps.image.outputs.built }}
+          format: cyclonedx
+          output: sbom.cdx.json
+          skip-setup-trivy: true
+
+      # 3. Publish: the point of no return.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Tag the image with the version
+        env:
+          REPO: ${{ steps.image.outputs.repo }}
+          BUILT: ${{ steps.image.outputs.built }}
+          VERSION: ${{ steps.v.outputs.version }}
+        # Same image, new name: what was scanned is what ships.
+        run: docker buildx imagetools create --tag "$REPO:$VERSION" "$BUILT"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          CHANNEL: ${{ inputs.channel }}
+        # The tag is created here, with the release, through the API: no window where a tag exists
+        # without its release. The assets are the audit file, not the distribution channel.
+        run: |
+          flag=--latest
+          [ "$CHANNEL" = prerelease ] && flag=--prerelease
+          sha256sum sbom.cdx.json > SHA256SUMS.txt
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" \
+            --notes-file notes.md "$flag" sbom.cdx.json SHA256SUMS.txt

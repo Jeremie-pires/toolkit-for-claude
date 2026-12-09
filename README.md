@@ -5,7 +5,7 @@ A toolbox for Claude Code that you keep in one Git repo and sync to every machin
 What you get:
 
 - Global working rules (`~/.claude/CLAUDE.md`): small verifiable steps, security habits, which skill to use for which job.
-- The `toolkit` plugin: commands to save and reload project state across sessions (`AI_STATE.md`) and to add rules with a conflict check, plus skills for writing, finding skills and looking up official docs.
+- The `toolkit` plugin: commands to save and reload project state across sessions (`AI_STATE.md`) and to add rules with a conflict check, plus skills for writing, finding skills, looking up official docs and building hardened CI/CD pipelines.
 - Shared settings: safer default permissions, plugins enabled on every machine, a status line with context, quota and cost.
 - Auto-sync: each Claude Code launch pulls your repo in the background (at most once a day) and re-applies it. Startup is not delayed.
 
@@ -64,7 +64,7 @@ toolkit-for-claude/
 │  ├─ hooks/hooks.json               loads AI_STATE.md on startup and after /clear
 │  ├─ scripts/dream-digest.mjs       local transcript digest for /toolkit:dream (Node)
 │  ├─ scripts/load-state.mjs         the hook's script (Node)
-│  └─ skills/                        references, humanizer, find-skills
+│  └─ skills/                        references, humanizer, find-skills, ci-pipeline
 ├─ global/
 │  ├─ CLAUDE.md                      global working rules (copied to ~/.claude)
 │  ├─ settings.base.json             shared settings (merged into ~/.claude/settings.json)
