@@ -91,6 +91,22 @@ jobs:
           ignore-unfixed: true # fail only when a fix exists; the scheduled scan keeps the rest visible
           exit-code: '1' # a gate, not a report; dated acceptances go in .trivyignore
 
+  # Front-end projects only: flag the patterns that make a UI look AI-generated.
+  # Uncomment, then add design-check to ci-gate's needs, env and loop.
+  # The version is pinned and Dependabot does not update it: review it by hand.
+  # Exit code 2 means findings; waive one with a reasoned ignore, never by dropping the job.
+  # design-check:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  #       with:
+  #         persist-credentials: false
+  #     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+  #       with:
+  #         node-version-file: .nvmrc
+  #     - name: impeccable
+  #       run: npx --yes impeccable@4.13.11 detect --github src/
+
   ci-gate:
     if: always() # run even when a job it needs failed, or it would be skipped, and skipped reads as passing
     needs: [lint-workflows, build-and-test, secret-scan, dep-scan]

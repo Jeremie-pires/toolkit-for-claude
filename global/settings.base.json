@@ -33,11 +33,17 @@
     "addy-agent-skills": {
       "source": { "source": "git", "url": "https://github.com/addyosmani/agent-skills.git" },
       "autoUpdate": true
+    },
+    "impeccable": {
+      "source": { "source": "git", "url": "https://github.com/pbakaus/impeccable.git" },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
     "agent-skills@addy-agent-skills": true,
-    "toolkit@workshop": true
+    "toolkit@workshop": true,
+    "impeccable@impeccable": false,
+    "frontend-design@claude-plugins-official": false
   },
   "hooks": {
     "SessionStart": [

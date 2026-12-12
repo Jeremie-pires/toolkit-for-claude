@@ -9,7 +9,7 @@ Templates in `templates/` (read the one you need, adapt it, never paste blindly)
 
 | File | Saved as | Does |
 |---|---|---|
-| `ci.yml` | `.github/workflows/ci.yml` | lint workflows (actionlint, zizmor), build and test, secret scan on history, dependency scan, `ci-gate` |
+| `ci.yml` | `.github/workflows/ci.yml` | lint workflows (actionlint, zizmor), build and test, secret scan on history, dependency scan, `ci-gate`; a commented `design-check` job (Impeccable detector) for front-end projects |
 | `image.yml` | `.github/workflows/image.yml` | build, scan, SBOM, push the scanned bytes as `sha-<SHA>` |
 | `security-scan.yml` | `.github/workflows/security-scan.yml` | scheduled scan of `main` and of the released image |
 | `release.yml` | `.github/workflows/release.yml` | manual release: refusals, re-scan, version tag on the same image, release with SBOM |

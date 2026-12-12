@@ -33,6 +33,7 @@ Use a skill only when it clearly applies. When several cover the same need, use 
 | Security (auth, sessions, input, secrets) | `agent-skills:security-and-hardening` | — |
 | CI/CD: GitHub Actions workflows, Dockerfile, Dependabot, release, deploy | `toolkit:ci-pipeline` | `agent-skills:ci-cd-and-automation` |
 | UI / performance | `agent-skills:frontend-ui-engineering` / `:performance-optimization` | — |
+| Visual design, AI-looking UI (front-end projects) | `impeccable` (`/impeccable critique`, `audit`, `polish`), enabled per project; if it is missing, suggest `claude plugin install impeccable@impeccable --scope project`. Its detector misses an arrow on every button, middots between words, sparkle icons and pixel effects: check those by eye | `frontend-design`, Hallmark |
 | Pull request | Built-in `/ship`, only when the user asks for one. Run `git status` first: it commits every uncommitted file, new ones included; commit `AI_STATE.md` separately. On native Windows no CI watch starts: follow with `gh pr checks <n> --watch` and fix failures | — |
 | Pre-release go/no-go | `agent-skills:ship` | built-in `/ship` |
 | Wording of user-facing text | `toolkit:humanizer` | — |

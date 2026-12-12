@@ -352,6 +352,15 @@ Before returning the final rewrite, scan it for `—` and `–`. Any hit means t
 **After:**
 > Whether it's worth the price depends on how often you'll use it.
 
+### 34. Website Copy: Invented Figures and Reassurance Words
+
+**Words to watch:** simple, simply, real, really, true, truly, finally, just (in French: simple, simplement, vrai, vraiment, enfin), and round figures with no source: 10,000+ users, 98% satisfaction, 3x faster.
+**Problem:** Generated landing pages fill headings and stats with words that reassure instead of inform, and with numbers nobody measured. An invented figure is worse than a style tell: it is a false claim. Keep a number only if the user supplied it or it has a source; otherwise remove it or ask for the real one. Replace the reassurance word with what the product does.
+**Before:**
+> The simple way to manage your invoices. Real results: 10,000+ teams and 98% satisfaction.
+**After:**
+> Send an invoice from a photo of the receipt. [Ask the user for the real number of customers, or drop the line.]
+
 ## DETECTION GUIDANCE
 
 ### What NOT to flag (false positives)

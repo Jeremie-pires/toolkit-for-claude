@@ -1,5 +1,5 @@
 {
-  "description": "Load the project's AI_STATE.md into context on startup and after /clear",
+  "description": "On startup and after /clear: load the project's AI_STATE.md, and in a front-end project offer the impeccable design plugin",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,11 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/load-state.mjs\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/front-check.mjs\"",
             "timeout": 10
           }
         ]

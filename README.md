@@ -15,7 +15,7 @@ Nothing is written without a preview first. Kit updates are merged into the file
 
 ## Quick start
 
-You need Windows 10/11 with PowerShell 5.1+, [Git for Windows](https://git-scm.com/download/win) (Claude Code runs hooks through its Git Bash), [Node.js](https://nodejs.org) 18+ for the status line, and Claude Code.
+You need Windows 10/11 with PowerShell 5.1+, [Git for Windows](https://git-scm.com/download/win) (Claude Code runs hooks through its Git Bash), [Node.js](https://nodejs.org) 18+ for the status line and the plugin's hooks, and Claude Code.
 
 1. **Fork this repo** on GitHub. The sync hook runs code from the repo it was cloned from, so you want that repo to be yours (see [Security](#security)).
 2. **Clone your fork** to the path the kit expects:
@@ -51,7 +51,7 @@ To get the commands and skills without the rules, settings and sync, run this in
 /plugin install toolkit --marketplace Jeremie-pires/toolkit-for-claude
 ```
 
-The plugin contains only Markdown commands and skills. It runs no code on your machine.
+The plugin holds Markdown commands, skills and a subagent, plus two `SessionStart` hooks that run local Node scripts: one loads the project's `AI_STATE.md`, the other checks whether the project has a front end (see [Front-end design](#front-end-design)). Both only read project files: they write nothing, download nothing and install nothing.
 
 ## What's inside
 
@@ -61,9 +61,10 @@ toolkit-for-claude/
 ├─ plugins/toolkit/                  the "toolkit" plugin
 │  ├─ agents/researcher.md           web research subagent (Haiku, read-only web tools)
 │  ├─ commands/                      /toolkit:add-rule, :dream, :load-state, :save-state, :setup-memory
-│  ├─ hooks/hooks.json               loads AI_STATE.md on startup and after /clear
+│  ├─ hooks/hooks.json               on startup and after /clear: loads AI_STATE.md, offers impeccable in front-end projects
 │  ├─ scripts/dream-digest.mjs       local transcript digest for /toolkit:dream (Node)
-│  ├─ scripts/load-state.mjs         the hook's script (Node)
+│  ├─ scripts/front-check.mjs        the impeccable offer (Node)
+│  ├─ scripts/load-state.mjs         the state hook's script (Node)
 │  └─ skills/                        references, humanizer, find-skills, ci-pipeline
 ├─ global/
 │  ├─ CLAUDE.md                      global working rules (copied to ~/.claude)
@@ -93,6 +94,8 @@ Commands:
 **About the `researcher` agent.** A global rule sends any web research that needs more than 2 searches or pages to `toolkit:researcher`, so you don't have to ask for it. The agent runs on Haiku with only `WebSearch` and `WebFetch`, and the fetched pages stay out of your main conversation. It favours official docs and returns three sections: findings, each with a URL and a quote copied word for word, the sub-questions it could not confirm, and the sources that disagree. It decides and changes nothing. The main model checks one quote per answer before relying on it. To run research inline, say so in your request.
 
 The kit also enables one third-party plugin, [`agent-skills`](https://github.com/addyosmani/agent-skills) (spec, plan, build, test and review workflows), and the global rules route work to it. Remove it from `global/settings.base.json` if you don't want it, and update the skills table in `global/CLAUDE.md` to match.
+
+<a id="front-end-design"></a>**Front-end design.** The kit knows a second third-party plugin, [`impeccable`](https://github.com/pbakaus/impeccable) (design commands such as `/impeccable critique` and `/impeccable audit`, and a detector of the patterns that make a site look AI-generated), but leaves it off at user scope: its hooks run a downloaded binary after every edit and at the end of every turn, and its marketplace auto-updates. Turn it on in each front-end project with `claude plugin install impeccable@impeccable --scope project`, which writes the project's `.claude/settings.json`, then `/reload-plugins`. The `toolkit` hook detects a front end at startup (a framework such as React, Vue, Svelte or Tailwind in `package.json`, or an `index.html`) and has Claude offer this once; it never installs anything. To stop the offer in one project, set `"enabledPlugins": {"impeccable@impeccable": false}` in its `.claude/settings.local.json`. Each collaborator runs the same install once per clone; one without the kit first runs `claude plugin marketplace add pbakaus/impeccable`. Enabling it at user scope does not stick: the kit owns that entry and resets it to `false` at each sync. Without the plugin, `npx impeccable detect src/` or `npx impeccable detect http://localhost:5173` runs the detector alone. The kit disables Anthropic's `frontend-design` plugin, which Impeccable started from; to remove it, run `claude plugin uninstall frontend-design@claude-plugins-official` ([SPEC-front-design](docs/specs/SPEC-front-design.md)).
 
 **Terse replies without a plugin.** The kit sets Claude Code's built-in `Concise` output style: "Responses lead with the result and leave out preamble, narration, and recaps" (output styles docs). It replaced the `caveman` plugin after a comparison on 3 tasks: 34 to 46% fewer output tokens, the same core facts, and about 9,600 fewer input tokens per session on 2 of the 3 runs ([SPEC-output-style](docs/specs/SPEC-output-style.md)). Installs from before the switch keep `caveman` until you run `claude plugin uninstall caveman@caveman` and delete the `Skill(caveman:...)` rules from `~/.claude/settings.json`.
 
@@ -228,7 +231,7 @@ Audience: an AI coding agent (Claude Code) asked by the user to install, update 
    - Absent: `git clone <fork-url> "$HOME\.claude-kit"`. If the clone fails on authentication, the fork is private: ask the user to run `gh auth login` (installing `gh` with `winget install --id GitHub.cli -e` if needed), then use `gh repo clone <owner>/<repo> "$HOME\.claude-kit"`.
    - Present: `git -C "$HOME\.claude-kit" status --short`. If it shows local changes, report them and ask before going on. Then run `git -C "$HOME\.claude-kit" pull --rebase --autostash`. If it reports a conflict, stop and show it to the user: never resolve it yourself.
 3. **Read and summarize** `bootstrap.ps1` and `global/settings.base.json` in 3 to 5 lines (what is merged, what is replaced).
-4. **Preview** (writes nothing): `& "$HOME\.claude-kit\bootstrap.ps1"`. Show the diff to the user. Point out that only `statusLine`, the `workshop` marketplace and the kit's own hook are overwritten, that `permissions` are unioned, and that local keys (for example an `autoMode` block) are kept.
+4. **Preview** (writes nothing): `& "$HOME\.claude-kit\bootstrap.ps1"`. Show the diff to the user. Point out that only `statusLine`, the `workshop` marketplace, the kit's own hook and the kit's `enabledPlugins` entries are overwritten (so `frontend-design` ends up disabled), that `permissions` are unioned, and that local keys (for example an `autoMode` block) are kept.
 5. **Ask for confirmation.** Do nothing more until the user says yes.
 6. **Apply:** `& "$HOME\.claude-kit\bootstrap.ps1" -Apply`
 7. **Verify.**
